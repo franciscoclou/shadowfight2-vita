@@ -172,10 +172,19 @@ static void channel_mix(sf_channel *c, int32_t *acc, int frames)
     }
 }
 
+static volatile int s_muted;
+
+void sf_sound_mute(int on) { s_muted = on; }
+
 static void mix(int16_t *out, int frames)
 {
     int32_t acc[1024 * 2];
     int i, done = 0;
+
+    if (s_muted) {   /* a video plays: nothing advances */
+        memset(out, 0, sizeof(int16_t) * (size_t)frames * 2);
+        return;
+    }
 
     while (done < frames) {
         int n = frames - done > 1024 ? 1024 : frames - done;

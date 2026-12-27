@@ -468,7 +468,14 @@ glGetError after the call and logs the first failures by name).
 ## Videos
 
 - `assets/video/intro.mp4` (H.264 High 3.1, 720x400, 25 fps, AAC 48 kHz,
-  102 s) is the only one shipped. IntroModule (vtable slot 0x4a8ecfc4,
+  102 s) is the only one in the APK. Two more are gzip-compressed inside the
+  content packs, both H.264 Main 720x400 25 fps: `shadow_gate.mp4` (ZONE_6,
+  42 s) and `Shadow_fight_ending.mp4` (ZONE_7_3, 63 s). The quest action
+  ShowVideo (0x4a2ebec0) plays them after the zone 6 final battle and after
+  Titan, and again from the play button on those map panels
+  (VideoButtonPress). video.c unpacks them into memory for sceAvPlayer.
+  Checked on the Vita: the intro, and the Titan one to its end (1583 frames).
+- IntroModule (vtable slot 0x4a8ecfc4,
   0x4a6664e0 -> 0x4a664f40) plays it when internalSettings.xml `ShowIntro`
   is 1 (accessor 0x4a67ab44), as it is in the shipped file. 0x4a6b4414
   makes the same player for any other file.

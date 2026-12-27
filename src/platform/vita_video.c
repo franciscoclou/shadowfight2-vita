@@ -127,6 +127,27 @@ static void gpu_free(void *arg, void *p)
     }
 }
 
+/* --- a file held in memory ------------------------------------------------- */
+
+/* The videos inside the content packs are compressed there: the caller
+ * unpacks them and the player reads the copy through these. */
+static const uint8_t *s_data;
+static uint32_t s_data_size;
+
+static int mem_open(void *p, const char *name) { return 0; }
+static int mem_close(void *p) { return 0; }
+static uint64_t mem_size(void *p) { return s_data_size; }
+
+static int mem_read(void *p, uint8_t *buf, uint64_t pos, uint32_t len)
+{
+    if (pos >= s_data_size)
+        return 0;
+    if (len > s_data_size - (uint32_t)pos)
+        len = s_data_size - (uint32_t)pos;
+    memcpy(buf, s_data + (uint32_t)pos, len);
+    return (int)len;
+}
+
 /* The player's own events, to see why a video stops. */
 static void on_event(void *p, int32_t id, int32_t source, void *data)
 {
@@ -292,7 +313,7 @@ static void keep_awake(uint64_t now)
 
 /* --- playback ------------------------------------------------------------- */
 
-int sf_plat_video_play(const char *path)
+int sf_plat_video_play(const char *path, const void *data, uint32_t size)
 {
     static int module_loaded;
     SceAvPlayerInitData init;
@@ -338,6 +359,14 @@ int sf_plat_video_play(const char *path)
     init.memoryReplacement.deallocate = mem_free;
     init.memoryReplacement.allocateTexture = gpu_alloc;
     init.memoryReplacement.deallocateTexture = gpu_free;
+    if (data) {
+        s_data = data;
+        s_data_size = size;
+        init.fileReplacement.open = mem_open;
+        init.fileReplacement.close = mem_close;
+        init.fileReplacement.readOffset = mem_read;
+        init.fileReplacement.size = mem_size;
+    }
     init.eventReplacement.eventCallback = on_event;
     init.debugLevel = 0;
     init.basePriority = 0xa0;

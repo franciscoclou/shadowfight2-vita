@@ -102,6 +102,7 @@ void *sf_quests_load(const char *name, uint32_t *size);
 void sf_quests_selftest(const char *dir);   /* harness diagnostics */
 
 /* --- sound.c --- */
+void sf_sound_mute(int on);   /* hold everything where it is, in silence */
 void sf_sound_poll(void);   /* main thread: deliver queued audio callbacks */
 
 /* --- input.c --- */

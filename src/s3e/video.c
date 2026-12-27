@@ -12,35 +12,36 @@
 #include "platform/platform.h"
 
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 
-/* The game asks for the copy it would have made in its writable folder
- * (patches.c skips the copy), so fall back to the shipped file. */
-static int find_video(const char *name, char *path, size_t n)
-{
-    char alt[300];
-    const char *base = strrchr(name, '/');
-    if (sf_file_disk_path(name, path, n) == 0)
-        return 0;
-    snprintf(alt, sizeof(alt), "assets/video/%s", base ? base + 1 : name);
-    return sf_file_disk_path(alt, path, n);
-}
-
+/* The intro is a file on the disk. The other two are inside content packs,
+ * so they are read whole through the game's archive code: shadow_gate.mp4
+ * (ZONE_6.dz) and Shadow_fight_ending.mp4 (ZONE_7_3.dz), 6 MB each. */
 static int32_t sf_s3eVideoPlay(const char *name, uint32_t repeat, int32_t x, int32_t y,
                                int32_t w, int32_t h)
 {
     char path[512];
+    void *data = NULL;
+    uint32_t size = 0;
     int r;
-    if (!name || find_video(name, path, sizeof(path)) != 0) {
-        LOGW("s3eVideoPlay(%s): not found, skipped", name ? name : "(null)");
+    if (!name)
         return S3E_RESULT_ERROR;
-    }
     if (!sf_thread_is_main()) {   /* it draws: only the GL thread can */
         LOGW("s3eVideoPlay(%s): not on the main thread, skipped", name);
         return S3E_RESULT_ERROR;
     }
-    LOGI("s3eVideoPlay(%s) -> %s", name, path);
-    r = sf_plat_video_play(path);
+    if (sf_file_disk_path(name, path, sizeof(path)) != 0) {
+        snprintf(path, sizeof(path), "%s", name);
+        if (!(data = sf_file_load_raw(name, &size))) {
+            LOGW("s3eVideoPlay(%s): not found or no memory for it, skipped", name);
+            return S3E_RESULT_ERROR;
+        }
+    }
+    LOGI("s3eVideoPlay(%s) -> %s, %u bytes from a pack", name, path, (unsigned)size);
+    sf_sound_mute(1);   /* the map's music would play over it */
+    r = sf_plat_video_play(path, data, size);
+    sf_sound_mute(0);
+    free(data);
     if (r != 0) {
         LOGW("s3eVideoPlay(%s): cannot be played, skipped", name);
         return S3E_RESULT_ERROR;
