@@ -12,6 +12,7 @@ its releases will run without it.
 
 - The full single-player game, including every act and its content packs.
 - Physical controls in fights, with the on-screen buttons still available.
+- The intro and story videos.
 - Offline only. Pop-ups for offers, ads, Facebook and news are removed.
 - An optional cheats panel in the shop. It's on by default.
 
@@ -127,6 +128,9 @@ to change these, and delete it to restore the defaults.
 
 `cheats` and `remove_online` take effect at the next launch.
 
+To update, install the new VPK over the old one. The game data and your save stay
+where they are.
+
 Your save is in `ux0:data/shadowfight2/ram/`. Copy that folder if you want a
 backup. Reinstalling the VPK doesn't touch it, and the cheats panel's RESET
 PROGRESS button deletes it after asking you to confirm.
@@ -177,7 +181,7 @@ your build, because crash dumps can't be read without it.
 
 To test on a device, unzip your APK into `apk/`, then run `./scripts/prepare_game.sh`
 and `./scripts/fetch_packs.sh`. They fill `game_out/` using `make_game_data.py`.
-`./scripts/package_release.sh v1.0` makes the files for a release in `release/`.
+`./scripts/package_release.sh v1.1` makes the files for a release in `release/`.
 
 ### How it works
 

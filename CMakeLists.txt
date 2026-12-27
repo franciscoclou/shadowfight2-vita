@@ -15,7 +15,9 @@ include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
 
 set(VITA_APP_NAME  "Shadow Fight 2")
 set(VITA_TITLEID   "SHDF00002")
-set(VITA_VERSION   "01.00")
+# XX.YY for param.sfo. PSVitaAlive compares it with the release tag part by part,
+# so v1.1 is 01.01, not 01.10.
+set(VITA_VERSION   "01.01")
 
 # --- tunables --------------------------------------------------------------
 # Where the game sends its live UDP log. Passed in by scripts/build.sh so the
