@@ -1,4 +1,4 @@
-/* s3eSound (PCM channels), s3eAudio (compressed music) and s3eVideo.
+/* s3eSound (PCM channels) and s3eAudio (compressed music).
  *
  * Everything is mixed here into one 44.1 kHz stereo stream that the
  * platform plays from its own thread (sf_plat_audio_start). How the game
@@ -10,8 +10,6 @@
  *   Music is an MP3: s3eAudioPlayFromBuffer, falling back to
  *   s3eAudioPlay(file), with an S3E_AUDIO_STOP callback for the end of
  *   the track. Every volume is 0..256.
- *
- * Video reports failure so any intro movie is skipped rather than waited on.
  */
 #include "s3e/s3e_internal.h"
 #include "platform/platform.h"
@@ -388,19 +386,6 @@ static int32_t sf_s3eAudioRegister(uint32_t id, s3eCallback fn, void *ud)
     return S3E_RESULT_SUCCESS;
 }
 
-/* --- s3eVideo ------------------------------------------------------------ */
-
-static int32_t sf_s3eVideoPlay(const char *file, uint32_t repeat, int32_t x, int32_t y,
-                               int32_t w, int32_t h)
-{
-    LOGI("s3eVideoPlay(%s) -> unsupported, skipping", file ? file : "");
-    return S3E_RESULT_ERROR;
-}
-static int32_t sf_s3eVideoIsPlaying(void) { return 0; }
-static int32_t sf_s3eVideoStop(void) { return S3E_RESULT_SUCCESS; }
-static int32_t sf_s3eVideoRegister(uint32_t id, s3eCallback fn, void *ud) { return S3E_RESULT_SUCCESS; }
-static int32_t sf_s3eVideoUnRegister(uint32_t id, s3eCallback fn) { return S3E_RESULT_SUCCESS; }
-
 const sf_export sf_exports_sound[] = {
     { "s3eSoundGetFreeChannel", (void *)sf_s3eSoundGetFreeChannel },
     { "s3eSoundChannelPlay", (void *)sf_s3eSoundChannelPlay },
@@ -418,10 +403,5 @@ const sf_export sf_exports_sound[] = {
     { "s3eAudioResume", (void *)sf_s3eAudioResume },
     { "s3eAudioSetInt", (void *)sf_s3eAudioSetInt },
     { "s3eAudioRegister", (void *)sf_s3eAudioRegister },
-    { "s3eVideoPlay", (void *)sf_s3eVideoPlay },
-    { "s3eVideoIsPlaying", (void *)sf_s3eVideoIsPlaying },
-    { "s3eVideoStop", (void *)sf_s3eVideoStop },
-    { "s3eVideoRegister", (void *)sf_s3eVideoRegister },
-    { "s3eVideoUnRegister", (void *)sf_s3eVideoUnRegister },
     { NULL, NULL }
 };

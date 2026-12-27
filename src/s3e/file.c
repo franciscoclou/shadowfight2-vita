@@ -886,6 +886,13 @@ static int32_t sf_s3eFileCheckExists(const char *name)
     return 0;
 }
 
+int sf_file_disk_path(const char *name, char *out, size_t n)
+{
+    struct stat st;
+    resolve(name, out, n, 0);
+    return stat(out, &st) == 0 && S_ISREG(st.st_mode) ? 0 : -1;
+}
+
 /* s3eFileGetFileInt(path, prop): from libs3e_android.so --
  * 0 is-directory, 1 is-file, 2 writable, 3 user-dir?, 4 size,
  * 5 last-modified (ms), 6/8 user-fs queries. Returns int64. */

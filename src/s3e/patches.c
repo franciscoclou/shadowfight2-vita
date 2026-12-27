@@ -19,8 +19,19 @@ typedef struct {
  * through 1 KB freads (0x4a1fa6fc) to compare with its Hash attribute,
  * ~320 MB on every launch. Calling the string copy (0x4a004084, same
  * (out, in) shape) instead compares the pack's path, which packs.c writes
- * as the Hash. */
+ * as the Hash.
+ *
+ * intro video: the game's video player object (constructor 0x4a53cddc,
+ * start 0x4a53d59c, skip 0x4a53cb6c) only uses s3eVideo on OS ids 14, 18,
+ * 27 and 28; on Android (19) it ends without playing anything. The first
+ * of those OS checks now says yes in each. The constructor also copies the
+ * file to the writable folder when it is not there yet; "it is there"
+ * spares the memory card 8 MB, and video.c finds the original. */
 static const sf_patch s_always[] = {
+    { "video player", 0x4a53ced4, 0xebf2299f /* bl 0x4a1c7558 */, 0xe3a00001 /* mov r0, #1 */ },
+    { "video player start", 0x4a53d5ac, 0xebf227e9 /* bl 0x4a1c7558 */, 0xe3a00001 /* mov r0, #1 */ },
+    { "video player skip", 0x4a53cb74, 0xebf22a77 /* bl 0x4a1c7558 */, 0xe3a00001 /* mov r0, #1 */ },
+    { "video copy", 0x4a53cfec, 0xebf22928 /* bl 0x4a1c7494 */, 0xe3a00001 /* mov r0, #1 */ },
     { "pack check", 0x4a69f028, 0xebed6db3 /* bl 0x4a1fa6fc */, 0xebe59415 /* bl 0x4a004084 */ },
 };
 

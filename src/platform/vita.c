@@ -26,6 +26,15 @@ char sf_data_dir[256] = "ux0:data/shadowfight2";
 
 static int s_gl_inited;
 
+/* Phycont memory vitaGL leaves free, of the 26 MB free at boot: the video
+ * decoders and their frames can live nowhere else (vita_video.c). The game
+ * does not miss it: vitaGL only falls back to phycont once VRAM and its RAM
+ * pool are full, and the RAM pool stays unused. */
+#define SF_VIDEO_PHYCONT (25 * 1024 * 1024)
+/* vitaGL's own (utils/mem_utils.h, not installed): what vglInitExtended
+ * passes so that vitaGL takes no common-dialog memory. */
+#define SF_MAX_CDIALOG_MEM 0x8C6000
+
 static SceUID alloc_at(const char *name, SceKernelMemBlockType type, uintptr_t addr, uint32_t size)
 {
     SceKernelAllocMemBlockKernelOpt opt;
@@ -134,7 +143,9 @@ void sf_plat_gl_init(int width, int height)
      * sight of each effect) pays for SceShaccCg. */
     vglSetShaderCachePath("ux0:data/shadowfight2/shader_cache");
     vglSetupRuntimeShaderCompiler(SHARK_OPT_UNSAFE, SHARK_ENABLE, SHARK_ENABLE, SHARK_ENABLE);
-    vglInitExtended(0x100000, width, height, 0x1000000, SCE_GXM_MULTISAMPLE_NONE);
+    /* vglInitExtended, but with some phycont left for video. */
+    vglInitWithCustomThreshold(0x100000, width, height, 0x1000000, 0, SF_VIDEO_PHYCONT,
+                               SF_MAX_CDIALOG_MEM, SCE_GXM_MULTISAMPLE_NONE);
     s_gl_inited = 1;
 }
 

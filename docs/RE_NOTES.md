@@ -465,6 +465,26 @@ glGetError after the call and logs the first failures by name).
 - src/s3e/quests.c edits these files as they are read; the list and the
   reasons are in its table.
 
+## Videos
+
+- `assets/video/intro.mp4` (H.264 High 3.1, 720x400, 25 fps, AAC 48 kHz,
+  102 s) is the only one shipped. IntroModule (vtable slot 0x4a8ecfc4,
+  0x4a6664e0 -> 0x4a664f40) plays it when internalSettings.xml `ShowIntro`
+  is 1 (accessor 0x4a67ab44), as it is in the shipped file. 0x4a6b4414
+  makes the same player for any other file.
+- The player object (0x150 bytes): constructor 0x4a53cddc, start 0x4a53d59c,
+  skip 0x4a53cb6c, end 0x4a53ca78. Each of the first three uses s3eVideo
+  only when the OS id (0x4a8fa474, s3eDeviceGetInt(0)) is 18 (0x4a1c7558),
+  14 (0x4a1c7538), 27 or 28 (0x4a1c770c, 0x4a1c7730). On Android (19) no
+  video is created and start goes straight to the end, so the Android game
+  never shows its intro. patches.c makes the first check true in all three.
+- The constructor calls s3eVideoPlay(name, 1, 0, 0, w, h); start then asks
+  s3eVideoIsPlaying: 0 ends the object, 1 registers callback 2 (stop) and
+  waits. If the file is missing from the writable folder (0x4a1fbd74), the
+  constructor first copies it there (checked at 0x4a53cfec, patched out).
+- sceAvPlayer needs phycont memory for the decoder and its frames, and
+  vglInitExtended takes all of it: vita.c leaves 25 MB.
+
 ## Store variants (internalSettings.xml <Market>)
 
 - Read by 0x4a67ac9c into the Market settings at 0x4a90bd90 (singleton
